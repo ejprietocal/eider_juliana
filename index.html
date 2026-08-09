@@ -100,6 +100,10 @@
        ──────────────────────────────────────────────────────── */
     fotoCover: "8.jpeg",
 
+    // Segundos antes de que la portada se abra sola si nadie la toca.
+    // Pon 0 para desactivarlo y que solo abra al tocar.
+    segundosAutoAbrir: 10,
+
     /* ── GALERÍA (carrusel) ───────────────────────────────────
        Reemplaza cada src por tus fotos. Puedes poner las que
        quieras: agrega o quita líneas y el carrusel se ajusta.
@@ -1566,10 +1570,17 @@ coverEl.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
 });
 
+/* Si nadie toca, la portada se abre sola pasados unos segundos */
+let autoAbrir = null;
+if (CONFIG.segundosAutoAbrir > 0) {
+  autoAbrir = setTimeout(openEnvelope, CONFIG.segundosAutoAbrir * 1000);
+}
+
 let envelopeOpened = false;
 function openEnvelope() {
   if (envelopeOpened) return;   // single-fire
   envelopeOpened = true;
+  clearTimeout(autoAbrir);      // si abrieron a mano, cancela la cuenta
   coverEl.style.cursor = 'default';
 
   // 1) Fade out del "toca para abrir"
